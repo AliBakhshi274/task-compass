@@ -1,0 +1,44 @@
+class Defect {
+  final int? id;
+  final int buildingId;
+  final String title;
+  final String description;
+  final String photoPath; // path to the photo file
+  final String deadline; // deadline for fixing the defect
+  final int isFixed; // 0 = not fixed, 1 = fixed
+
+  Defect({
+    this.id,
+    required this.buildingId,
+    required this.title,
+    required this.description,
+    required this.photoPath,
+    required this.deadline,
+    this.isFixed = 0, // default to not fixed
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'buildingId': buildingId,
+      'title': title,
+      'description': description,
+      'photo_path': photoPath,
+      'deadline': deadline,
+      'is_fixed': isFixed,
+    };
+  }
+
+  factory Defect.fromMap(Map<String, dynamic> map) {
+    return Defect(
+      id: map['id'],
+      buildingId: map['buildingId'],
+      title: map['title'],
+      description: map['description'],
+      photoPath: map['photo_path'],
+      deadline: map['deadline'],
+      isFixed: map['is_fixed'],
+    );
+  }
+
+}
