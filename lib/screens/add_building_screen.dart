@@ -24,13 +24,11 @@ class _AddBuildingScreenState extends State<AddBuildingScreen> {
   void _presentDatePicker() {
     showDatePicker(
       context: context,
-      initialDate: DateTime.now().add(const Duration(days: 365 * 5)),
+      initialDate: DateTime.now(),
       firstDate: DateTime.now(),
-      lastDate: DateTime(2050),
+      lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
     ).then((pickedDate) {
-      if (pickedDate == null) {
-        return;
-      }
+      if (pickedDate == null) return;
       setState(() {
         _selectedDate = pickedDate;
       });

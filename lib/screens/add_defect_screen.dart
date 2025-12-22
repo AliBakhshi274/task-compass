@@ -106,9 +106,11 @@ class _AddDefectScreenState extends State<AddDefectScreen> {
   void _presentDatePicker() {
     showDatePicker(
       context: context,
-      initialDate: DateTime.now().add(const Duration(days: 30)),
+      initialDate: DateTime.now(),
       firstDate: DateTime.now(),
-      lastDate: DateTime(2030),
+      lastDate: DateTime.now().add(
+        const Duration(days: 365 * 10),
+      ), // 10 years from now
     ).then((pickedDate) {
       if (pickedDate == null) return;
       setState(() {
