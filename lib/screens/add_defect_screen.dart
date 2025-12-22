@@ -40,7 +40,7 @@ class _AddDefectScreenState extends State<AddDefectScreen> {
   //   final fileName = path.basename(imageFile.path);
   //   final savedImage = await File(
   //     imageFile.path,
-  //   ).copy('${appDir.path}/$fileName');
+  //   ).copy('${appDir.path}/$fileName');_pick
 
   //   setState(() {
   //     _storedImage = savedImage;
@@ -80,16 +80,23 @@ class _AddDefectScreenState extends State<AddDefectScreen> {
   Future<void> _pickImage(ImageSource source) async {
     final picker = ImagePicker();
 
-    final imageFile = await picker.pickImage(source: source, maxWidth: 600);
+    final imageFile = await picker.pickImage(source: source, maxWidth: 800);
 
     if (imageFile == null) return;
 
     final appDir = await getApplicationDocumentsDirectory();
-    final fileName = path.basename(imageFile.path);
+
+    final imagesDir = Directory('${appDir.path}/defect_images');
+    if (!await imagesDir.exists()) {
+      await imagesDir.create(recursive: true);
+    }
+
+    final fileName =
+        '${DateTime.now().millisecondsSinceEpoch}_${path.basename(imageFile.path)}';
 
     final savedImage = await File(
       imageFile.path,
-    ).copy('${appDir.path}/$fileName');
+    ).copy('${imagesDir.path}/$fileName');
 
     setState(() {
       _storedImage = savedImage;

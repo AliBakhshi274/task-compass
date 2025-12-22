@@ -1,10 +1,11 @@
+import 'dart:io';
+
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:task_compass/models/building.dart';
 import 'package:task_compass/models/defect.dart';
 // For desktop support
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' as ffi;
-
 
 class DatabaseHelper {
   // Singleton pattern for one instance
@@ -13,8 +14,10 @@ class DatabaseHelper {
 
   DatabaseHelper._init() {
     // Initialize FFI for desktop platforms
-    ffi.sqfliteFfiInit();
-    databaseFactory = ffi.databaseFactoryFfi;
+    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+      ffi.sqfliteFfiInit();
+      databaseFactory = ffi.databaseFactoryFfi;
+    }
   }
 
   // Get the database instance if it exists, otherwise initialize it
@@ -93,7 +96,9 @@ class DatabaseHelper {
   }
 
   Future<void> close() async {
-    final db = await instance.database;
-    db.close();
+    if (_database != null) {
+      await _database!.close();
+      _database = null;
+    }
   }
 }

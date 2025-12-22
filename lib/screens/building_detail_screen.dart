@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:task_compass/helpers/db_helper.dart';
+import 'package:task_compass/helpers/pdf_helper.dart';
 import 'package:task_compass/models/building.dart';
 import 'package:task_compass/models/defect.dart';
 import 'package:task_compass/screens/add_defect_screen.dart';
@@ -35,7 +36,25 @@ class _BuildingDetailScreenState extends State<BuildingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.building.name)),
+      appBar: AppBar(
+        title: Text(widget.building.name),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.print),
+            tooltip: 'Generate Report',
+            onPressed: () async {
+              final defects = await _defectsList;
+              if (defects.isNotEmpty) {
+                await PdfHelper.generateReport(widget.building, defects);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('No defects to generate report.')),
+                );
+              }
+            },
+          ),
+        ],
+      ),
 
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
