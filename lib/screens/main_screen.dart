@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'building_list_screen.dart';
 import 'calendar_screen.dart';
+import 'deadlines_screen.dart';
+import 'notes_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -13,9 +15,10 @@ class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
   final List<Widget> _screens = [
-    const CalendarScreen(),
-    const BuildingListScreen(),
-    const Center(child: Text("Deadlines (Coming Soon)")),
+    const CalendarScreen(), // 0
+    const BuildingListScreen(), // 1
+    const DeadlinesScreen(), // 2
+    const NotesScreen(), // 3
   ];
 
   void _onItemTapped(int index) {
@@ -27,10 +30,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _screens,
-      ),
+      body: _screens[_selectedIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _onItemTapped,
@@ -39,13 +39,14 @@ class _MainScreenState extends State<MainScreen> {
             icon: Icon(Icons.calendar_month),
             label: 'Calendar',
           ),
+          NavigationDestination(icon: Icon(Icons.business), label: 'Buildings'),
           NavigationDestination(
-            icon: Icon(Icons.business),
-            label: 'Buildings',
+            icon: Icon(Icons.warning_amber_rounded),
+            label: 'Deadlines',
           ),
           NavigationDestination(
-            icon: Icon(Icons.av_timer),
-            label: 'Deadlines',
+            icon: Icon(Icons.menu_book),
+            label: 'Notes',
           ),
         ],
       ),

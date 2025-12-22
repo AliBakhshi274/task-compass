@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:task_compass/models/building.dart';
@@ -31,6 +30,9 @@ class DatabaseHelper {
   Future<Database> _initDB(String filePath) async {
     final String dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
+
+    print('FULL DB FILE = $path');
+
     return await openDatabase(path, version: 1, onCreate: _createDB);
   }
 
@@ -59,6 +61,16 @@ class DatabaseHelper {
       deadline $textType,
       is_fixed $intType,
       FOREIGN KEY (building_id) REFERENCES buildings (id) ON DELETE CASCADE
+      )
+    ''');
+
+    // New Table: Notes
+    await db.execute('''
+      CREATE TABLE notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        created_at TEXT NOT NULL
       )
     ''');
   }
@@ -95,10 +107,44 @@ class DatabaseHelper {
     return result.map((json) => Defect.fromMap(json)).toList();
   }
 
+  Future<List<Map<String, dynamic>>> getAllOpenDefectsWithBuildingName() async {
+    final db = await instance.database;
+
+    // RAW SQL Query to join 'defects' and 'buildings' tables
+    return await db.rawQuery('''
+      SELECT d.*, b.name as building_name 
+      FROM defects d
+      INNER JOIN buildings b ON d.building_id = b.id
+      WHERE d.is_fixed = 0
+      ORDER BY d.deadline ASC
+    ''');
+  }
+
   Future<void> close() async {
     if (_database != null) {
       await _database!.close();
       _database = null;
     }
+  }
+
+  // --- Note Methods ---
+  Future<int> createNote(Map<String, dynamic> note) async {
+    final db = await instance.database;
+    return await db.insert('notes', note);
+  }
+
+  Future<List<Map<String, dynamic>>> getAllNotes() async {
+    final db = await instance.database;
+    return await db.query('notes', orderBy: 'created_at DESC');
+  }
+
+  Future<int> deleteNote(int id) async {
+    final db = await instance.database;
+    return await db.delete('notes', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<int> updateNote(int id, Map<String, dynamic> note) async {
+    final db = await instance.database;
+    return await db.update('notes', note, where: 'id = ?', whereArgs: [id]);
   }
 }

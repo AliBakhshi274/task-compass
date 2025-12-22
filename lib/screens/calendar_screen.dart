@@ -3,7 +3,6 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 import '../helpers/db_helper.dart';
 import '../models/building.dart';
-import '../models/defect.dart';
 import 'building_detail_screen.dart';
 
 // Helper class to unify Buildings and Defects as "Events"
@@ -49,14 +48,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // Load Buildings and Defects from DB and convert to CalendarEvents
   Future<void> _loadData() async {
     final buildings = await DatabaseHelper.instance.getAllBuildings();
-    // We fetch ALL defects to show deadlines (in a real app with 400 buildings, 
-    // we might want to optimize this query, but for <1000 items, fetching all is fine)
-    // Here I fetch defects individually per building loop or fetch all at once.
-    // For simplicity, let's just map Buildings Inspections first.
-    
-    // Note: To show Defects deadlines, you would need a method getAllDefects() in DatabaseHelper.
-    // Assuming we only show "Next Inspections" for now to keep it simple.
-    
+
     Map<DateTime, List<CalendarEvent>> tempEvents = {};
 
     for (var b in buildings) {
