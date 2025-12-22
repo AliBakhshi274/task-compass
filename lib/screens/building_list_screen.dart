@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:task_compass/helpers/db_helper.dart';
 import 'package:task_compass/models/building.dart';
 import 'package:task_compass/screens/add_building_screen.dart';
+import 'package:task_compass/screens/building_detail_screen.dart';
 
 class BuildingListScreen extends StatefulWidget {
   const BuildingListScreen({super.key});
@@ -66,7 +67,10 @@ class _BuildingListScreenState extends State<BuildingListScreen> {
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: Colors.blueGrey,
-                    child: Icon(Icons.business, color: const Color.fromARGB(255, 214, 25, 25)),
+                    child: Icon(
+                      Icons.business,
+                      color: const Color.fromARGB(255, 214, 25, 25),
+                    ),
                   ),
                   title: Text(
                     building.name,
@@ -83,7 +87,13 @@ class _BuildingListScreenState extends State<BuildingListScreen> {
                     ],
                   ),
                   onTap: () {
-                    print("clicked on ${building.name}");
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            BuildingDetailScreen(building: building),
+                      ),
+                    );
                   },
                 ),
               );

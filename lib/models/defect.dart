@@ -20,7 +20,7 @@ class Defect {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'buildingId': buildingId,
+      'building_id': buildingId,
       'title': title,
       'description': description,
       'photo_path': photoPath,
@@ -32,7 +32,7 @@ class Defect {
   factory Defect.fromMap(Map<String, dynamic> map) {
     return Defect(
       id: map['id'],
-      buildingId: map['buildingId'],
+      buildingId: map['building_id'],
       title: map['title'],
       description: map['description'],
       photoPath: map['photo_path'],
