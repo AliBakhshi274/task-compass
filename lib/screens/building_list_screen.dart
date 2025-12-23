@@ -5,6 +5,7 @@ import '../helpers/backup_helper.dart';
 import '../models/building.dart';
 import 'add_building_screen.dart';
 import 'building_detail_screen.dart';
+import 'settings_screen.dart'; // <-- وارد کردن صفحه Settings
 
 class BuildingListScreen extends StatefulWidget {
   const BuildingListScreen({super.key});
@@ -85,6 +86,12 @@ class _BuildingListScreenState extends State<BuildingListScreen> {
                     ],
                   ),
                 );
+              } else if (value == 'settings') {
+                // رفتن به صفحه تنظیمات
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (ctx) => const SettingsScreen()),
+                );
               }
             },
             itemBuilder: (context) => [
@@ -105,6 +112,16 @@ class _BuildingListScreenState extends State<BuildingListScreen> {
                     Icon(Icons.download),
                     SizedBox(width: 8),
                     Text('Restore (Zip)'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'settings',
+                child: Row(
+                  children: [
+                    Icon(Icons.settings),
+                    SizedBox(width: 8),
+                    Text('Settings'),
                   ],
                 ),
               ),
@@ -150,7 +167,7 @@ class _BuildingListScreenState extends State<BuildingListScreen> {
                     itemBuilder: (context, index) {
                       final building = _filteredBuildings[index];
 
-                      // Calculate status
+                      // محاسبه وضعیت
                       final now = DateTime.now();
                       final inspectionDate = DateTime.parse(
                         building.nextInspectionDate,

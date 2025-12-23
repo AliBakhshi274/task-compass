@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
-import 'screens/main_screen.dart'; // Import the new MainScreen
+import 'screens/splash_screen.dart';
 
 void main() {
-  runApp(const TaskCompassApp());
+  runApp(const WorkMasterApp());
 }
 
-class TaskCompassApp extends StatelessWidget {
-  const TaskCompassApp({super.key});
+class WorkMasterApp extends StatelessWidget {
+  const WorkMasterApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Task Compass',
+      title: 'Work Master',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.blue,
         useMaterial3: true,
       ),
-      home: const MainScreen(), // Changed to MainScreen
+      home: const SplashScreen(),
     );
   }
 }

@@ -1,4 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/white" />
+    <item>
+        <!-- Your custom splash image -->
+        <bitmap
+            android:src="@drawable/splash_image"  <!-- or use @mipmap/ic_launcher if you prefer -->
+            android:gravity="center" />
+    </item>
+</layer-list>
+
+
+<!-- <?xml version="1.0" encoding="utf-8"?>
 <!-- Modify this file to customize your launch splash screen -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@android:color/white" />
@@ -9,4 +20,6 @@
             android:gravity="center"
             android:src="@mipmap/launch_image" />
     </item> -->
-</layer-list>
+</layer-list> -->
+
+

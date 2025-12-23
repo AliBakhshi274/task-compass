@@ -46,6 +46,8 @@ dependencies:
 
   file_picker: ^8.0.0
 
+  shared_preferences: ^2.2.0
+
   pdf: ^3.10.4
   printing: ^5.11.0
 
@@ -70,8 +72,15 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
 
+  flutter_launcher_icons: ^0.14.4
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: 'assets/icon/logo.png'
 
 # The following section is specific to Flutter packages.
 flutter:
@@ -79,6 +88,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/icon/logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

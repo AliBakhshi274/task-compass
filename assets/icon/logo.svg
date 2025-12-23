@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#C50059"/>
+  
+  <g transform="translate(50, 160)">
+    
+    <g fill="#FFFFFF">
+      <path d="M10,0 L40,0 L40,25 L32,25 L32,12 L28,12 L28,25 L22,25 L22,12 L18,12 L18,25 L10,25 Z" />
+      
+      <path d="M10,32 Q17.5,26 25,32 Q32.5,38 40,32 L40,36 Q32.5,42 25,36 Q17.5,30 10,36 Z" />
+      
+      <path d="M10,44 Q17.5,38 25,44 Q32.5,50 40,44 L40,48 Q32.5,54 25,48 Q17.5,42 10,48 Z" />
+    </g>
+
+    <text x="60" y="45" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="50" fill="#FFFFFF">Heidelberg</text>
+  </g>
+</svg>
