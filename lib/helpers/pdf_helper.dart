@@ -11,9 +11,9 @@ class PdfHelper {
   static Future<void> generateReport(Building building, List<Defect> defects) async {
     final pdf = pw.Document();
     
-    // 1. read settings from SharedPreferences
+    // 1. خواندن تنظیمات
     final prefs = await SharedPreferences.getInstance();
-    final companyName = prefs.getString('company_name') ?? 'Inspection Report';
+    final companyName = prefs.getString('company_name') ?? 'Fire Safety Report';
     final inspectorName = prefs.getString('inspector_name') ?? '';
     final logoPath = prefs.getString('logo_path');
     
@@ -32,6 +32,7 @@ class PdfHelper {
         pageFormat: PdfPageFormat.a4,
         theme: theme,
         
+        // --- هدر ---
         header: (context) {
           return pw.Container(
             decoration: const pw.BoxDecoration(
@@ -42,7 +43,6 @@ class PdfHelper {
             child: pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
-                // logo or company name
                 if (logoImage != null)
                   pw.Image(logoImage, width: 60, height: 60)
                 else
@@ -51,7 +51,7 @@ class PdfHelper {
                 pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.end,
                   children: [
-                    pw.Text('BRANDSCHUTZ PROTOKOLL', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                    pw.Text('MÄNGELPROTOKOLL', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                     pw.Text(DateFormat('dd.MM.yyyy').format(DateTime.now()), style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey)),
                   ],
                 ),
@@ -60,7 +60,7 @@ class PdfHelper {
           );
         },
         
-        // the footer with page numbers and inspector name
+        // --- فوتر ---
         footer: (context) {
           return pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -73,7 +73,7 @@ class PdfHelper {
 
         build: (context) {
           return [
-            // building infos
+            // اطلاعات ساختمان
             pw.Container(
               padding: const pw.EdgeInsets.all(15),
               decoration: pw.BoxDecoration(
@@ -105,43 +105,23 @@ class PdfHelper {
             pw.Text('Festgestellte Mängel (Defects):', style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
             pw.Divider(),
 
-            // defects list
+            // حلقه روی ایرادات
             ...defects.map((defect) {
-              final imageFile = File(defect.photoPath);
-              final imageExists = imageFile.existsSync();
-
               return pw.Container(
                 margin: const pw.EdgeInsets.only(bottom: 25),
-                child: pw.Row(
+                padding: const pw.EdgeInsets.only(bottom: 10),
+                decoration: const pw.BoxDecoration(
+                  border: pw.Border(bottom: pw.BorderSide(width: 0.5, color: PdfColors.grey300))
+                ),
+                child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    // the image if exists
-                    if (imageExists)
-                      pw.Container(
-                        width: 120,
-                        height: 120,
-                        child: pw.ClipRRect(
-                          horizontalRadius: 5,
-                          verticalRadius: 5,
-                          child: pw.Image(
-                            pw.MemoryImage(imageFile.readAsBytesSync()),
-                            fit: pw.BoxFit.cover,
-                          ),
-                        ),
-                      ),
-                    
-                    pw.SizedBox(width: 15),
-
-                    // توضیحات
-                    pw.Expanded(
-                      child: pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          pw.Text(defect.title, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
-                          pw.SizedBox(height: 5),
-                          pw.Text(defect.description),
-                          pw.SizedBox(height: 10),
-                          pw.Container(
+                    // عنوان و مهلت
+                    pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      children: [
+                         pw.Text(defect.title, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+                         pw.Container(
                             padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: pw.BoxDecoration(
                               color: PdfColors.red50,
@@ -153,9 +133,36 @@ class PdfHelper {
                               style: pw.TextStyle(color: PdfColors.red, fontSize: 10, fontWeight: pw.FontWeight.bold),
                             ),
                           ),
-                        ],
-                      ),
+                      ]
                     ),
+                    pw.SizedBox(height: 5),
+                    pw.Text(defect.description),
+                    pw.SizedBox(height: 10),
+
+                    // --- نمایش لیست عکس‌ها در PDF ---
+                    if (defect.photoPaths.isNotEmpty)
+                      pw.Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: defect.photoPaths.map((path) {
+                           final imageFile = File(path);
+                           if (imageFile.existsSync()) {
+                             return pw.Container(
+                                width: 100,
+                                height: 100,
+                                decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfColors.grey)),
+                                child: pw.Image(
+                                  pw.MemoryImage(imageFile.readAsBytesSync()),
+                                  fit: pw.BoxFit.cover,
+                                ),
+                              );
+                           } else {
+                             return pw.Container();
+                           }
+                        }).toList(),
+                      )
+                    else 
+                      pw.Text("No photos attached.", style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey)),
                   ],
                 ),
               );

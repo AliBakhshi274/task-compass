@@ -20,8 +20,6 @@ class _BuildingListScreenState extends State<BuildingListScreen> {
   bool _isLoading = true;
   final TextEditingController _searchController = TextEditingController();
 
-  Building? get building => null;
-
   @override
   void initState() {
     super.initState();
@@ -189,18 +187,8 @@ class _BuildingListScreenState extends State<BuildingListScreen> {
                       }
 
                       return Dismissible(
-                        key: Key(building.id.toString()),
+                        key: UniqueKey(), // استفاده از UniqueKey مهم است
                         direction: DismissDirection.endToStart,
-                        background: Container(
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 20),
-                          color: Colors.red,
-                          child: const Icon(
-                            Icons.delete,
-                            color: Colors.white,
-                            size: 30,
-                          ),
-                        ),
                         confirmDismiss: (direction) async {
                           return await showDialog(
                             context: context,

@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as path;
+import 'package:task_compass/helpers/notification_helper.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -22,9 +23,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _loadSettings();
+    NotificationHelper.init();
   }
 
-  // Load saved settings
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
@@ -39,17 +40,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  // Pick logo from gallery
   Future<void> _pickLogo() async {
     final picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.gallery);
 
     if (image == null) return;
 
-    // Save logo in the app's secure directory
     final appDir = await getApplicationDocumentsDirectory();
-    final fileName =
-        'company_logo.png'; // Use a fixed name to replace the previous one
+    final fileName = 'company_logo.png';
     final savedImage = await File(image.path).copy('${appDir.path}/$fileName');
 
     setState(() {
@@ -57,7 +55,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  // Save all settings
   Future<void> _saveSettings() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('company_name', _companyNameController.text);
@@ -89,7 +86,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                // Logo Section
                 Center(
                   child: GestureDetector(
                     onTap: _pickLogo,
@@ -123,7 +119,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 30),
 
-                // Company Name
                 TextField(
                   controller: _companyNameController,
                   decoration: const InputDecoration(
@@ -135,7 +130,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                // Inspector Name
+
                 TextField(
                   controller: _inspectorNameController,
                   decoration: const InputDecoration(
@@ -156,6 +151,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     backgroundColor: Colors.blue.shade800,
                     foregroundColor: Colors.white,
                   ),
+                ),
+
+
+                const SizedBox(height: 20),
+
+                ElevatedButton.icon(
+                  onPressed: () async {
+                    await NotificationHelper.testNotification();
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Test notification scheduled in 5 seconds'),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.notifications_active),
+                  label: const Text('Teset Notification'),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
                 ),
               ],
             ),

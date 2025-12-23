@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:task_compass/helpers/db_helper.dart';
+import 'package:task_compass/helpers/notification_helper.dart';
 import 'package:task_compass/models/building.dart';
 
 class AddBuildingScreen extends StatefulWidget {
@@ -30,15 +31,19 @@ class _AddBuildingScreenState extends State<AddBuildingScreen> {
     }
   }
 
-  void _presentDatePicker() {
-    showDatePicker(
+  void _presentDatePicker() async {
+    final pickedDate = await showDatePicker(
       context: context,
-      initialDate: _selectedDate ?? DateTime.now(),
+      initialDate: DateTime.now().add(const Duration(days: 1)),
       firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
-    ).then((pickedDate) {
-      if (pickedDate == null) return;
-      setState(() => _selectedDate = pickedDate);
+      lastDate: DateTime(2050),
+    );
+    if (pickedDate == null) return;
+
+    if (!mounted) return;
+
+    setState(() {
+      _selectedDate = pickedDate;
     });
   }
 
@@ -52,18 +57,28 @@ class _AddBuildingScreenState extends State<AddBuildingScreen> {
     }
 
     final building = Building(
-      id: widget.building?.id, // keep id if editing
+      id: widget.building?.id,
       name: _nameController.text,
       address: _addressController.text,
       type: _typeController.text,
       nextInspectionDate: _selectedDate!.toIso8601String(),
     );
 
+    int buildingId;
+
     if (widget.building == null) {
-      await DatabaseHelper.instance.createBuilding(building);
+      buildingId = await DatabaseHelper.instance.createBuilding(building);
     } else {
+      buildingId = widget.building!.id!;
       await DatabaseHelper.instance.updateBuilding(building);
     }
+
+    // Set initial / updated notification
+    await NotificationHelper.scheduleBuildingInspection(
+      buildingId: buildingId,
+      buildingName: _nameController.text,
+      inspectionDate: _selectedDate!,
+    );
 
     if (!mounted) return;
     Navigator.of(context).pop(true);
@@ -96,7 +111,8 @@ class _AddBuildingScreenState extends State<AddBuildingScreen> {
               TextFormField(
                 controller: _typeController,
                 decoration: const InputDecoration(
-                    labelText: 'Type (Hospital, Hotel, etc.)'),
+                  labelText: 'Type (Hospital, Hotel, etc.)',
+                ),
               ),
               const SizedBox(height: 20),
               Row(
@@ -111,8 +127,10 @@ class _AddBuildingScreenState extends State<AddBuildingScreen> {
                   ),
                   TextButton(
                     onPressed: _presentDatePicker,
-                    child: const Text('Choose Date',
-                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Choose Date',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
