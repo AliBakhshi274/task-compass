@@ -1,15 +1,12 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:task_compass/helpers/db_helper.dart';
-import 'package:task_compass/helpers/pdf_helper.dart';
-import 'package:task_compass/models/building.dart';
-import 'package:task_compass/models/defect.dart';
-import 'package:task_compass/screens/add_defect_screen.dart';
+import '../helpers/db_helper.dart';
+import '../models/building.dart';
+import '../models/defect.dart';
+import 'add_defect_screen.dart';
 
 class BuildingDetailScreen extends StatefulWidget {
   final Building building;
-
   const BuildingDetailScreen({super.key, required this.building});
 
   @override
@@ -19,6 +16,9 @@ class BuildingDetailScreen extends StatefulWidget {
 class _BuildingDetailScreenState extends State<BuildingDetailScreen> {
   late Future<List<Defect>> _defectsList;
 
+  // Variable to track if all defects are fixed
+  bool _allFixed = false;
+
   @override
   void initState() {
     super.initState();
@@ -27,10 +27,57 @@ class _BuildingDetailScreenState extends State<BuildingDetailScreen> {
 
   void _refreshDefects() {
     setState(() {
-      _defectsList = DatabaseHelper.instance.getDefectsByBuildingId(
+      _defectsList = DatabaseHelper.instance.getDefectsForBuilding(
         widget.building.id!,
       );
+      _defectsList.then((list) {
+        if (list.isEmpty) {
+          setState(() => _allFixed = true);
+        } else {
+          final hasOpenDefect = list.any((d) => d.isFixed == 0);
+          setState(() => _allFixed = !hasOpenDefect);
+        }
+      });
     });
+  }
+
+  // Confirmation dialog for completing inspection
+  void _showCompleteDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Complete Inspection?'),
+        content: const Text(
+          'Are all defects fixed?\n'
+          'Confirming will schedule the next inspection for 5 years later.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+            onPressed: () async {
+              await DatabaseHelper.instance.completeInspection(
+                widget.building.id!,
+              );
+              Navigator.pop(ctx); // Close dialog
+              Navigator.pop(context); // Close screen and return to list
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Inspection completed. Next date scheduled.'),
+                ),
+              );
+            },
+            child: const Text(
+              'Confirm & Schedule Next',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -39,112 +86,144 @@ class _BuildingDetailScreenState extends State<BuildingDetailScreen> {
       appBar: AppBar(
         title: Text(widget.building.name),
         actions: [
+          // PDF button
           IconButton(
             icon: const Icon(Icons.print),
-            tooltip: 'Generate Report',
             onPressed: () async {
               final defects = await _defectsList;
               if (defects.isNotEmpty) {
-                await PdfHelper.generateReport(widget.building, defects);
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('No defects to generate report.')),
-                );
+                // await PdfHelper.generateReport(widget.building, defects);
               }
             },
           ),
         ],
       ),
 
-      floatingActionButton: FloatingActionButton.extended(
+      // Floating button to add a defect
+      floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          // Navigate to AddDefectScreen and wait for result
           final result = await Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) =>
+              builder: (ctx) =>
                   AddDefectScreen(buildingId: widget.building.id!),
             ),
           );
           if (result == true) _refreshDefects();
         },
-        label: const Text('Add Defect'),
-        icon: const Icon(Icons.warning_amber_rounded),
-        backgroundColor: Colors.redAccent,
+        child: const Icon(Icons.add_a_photo),
       ),
 
       body: Column(
         children: [
-          Card(
-            margin: const EdgeInsets.all(10),
-            color: Colors.blue[50],
-            child: Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Address: ${widget.building.address}',
-                    style: const TextStyle(fontSize: 16),
+          // Overall status section
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            color: _allFixed ? Colors.green.shade100 : Colors.orange.shade100,
+            child: Row(
+              children: [
+                Icon(
+                  _allFixed ? Icons.verified : Icons.pending_actions,
+                  color: _allFixed ? Colors.green : Colors.orange[800],
+                  size: 30,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _allFixed
+                            ? "Status: Ready to Complete"
+                            : "Status: Open Defects Present",
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(
+                        "Current Next Inspection: ${widget.building.nextInspectionDate.split('T')[0]}",
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    'Next Inspection: ${widget.building.nextInspectionDate.split('T')[0]}',
+                ),
+                if (_allFixed)
+                  ElevatedButton(
+                    onPressed: _showCompleteDialog,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                    ),
+                    child: const Text("Complete Inspection"),
                   ),
-                ],
-              ),
+              ],
             ),
           ),
-
-          const Divider(),
 
           Expanded(
             child: FutureBuilder<List<Defect>>(
               future: _defectsList,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
+                if (!snapshot.hasData)
                   return const Center(child: CircularProgressIndicator());
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return const Center(child: Text('No defects found.'));
-                }
 
                 return ListView.builder(
                   itemCount: snapshot.data!.length,
-                  itemBuilder: (context, index) {
+                  itemBuilder: (ctx, index) {
                     final defect = snapshot.data![index];
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
+                    return Dismissible(
+                      key: Key(defect.id.toString()),
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        color: Colors.red,
+                        alignment: Alignment.centerRight,
+                        child: Icon(Icons.delete, color: Colors.white),
                       ),
-                      child: ListTile(
-                        leading: ClipRRect(
-                          borderRadius: BorderRadius.circular(5),
-                          child: Image.file(
-                            File(defect.photoPath),
-                            width: 50,
-                            height: 50,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Icon(Icons.broken_image),
+                      onDismissed: (direction) async {
+                        await DatabaseHelper.instance.deleteDefect(defect.id!);
+                        // رفرش لیست ایرادات
+                        _refreshDefects();
+                      },
+                      child: Card(
+                        color: defect.isFixed == 1
+                            ? Colors.grey.shade100
+                            : Colors.white,
+                        child: ListTile(
+                          leading: ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: Image.file(
+                              File(defect.photoPath),
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) =>
+                                  const Icon(Icons.error),
+                            ),
+                          ),
+                          title: Text(
+                            defect.title,
+                            style: TextStyle(
+                              decoration: defect.isFixed == 1
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              color: defect.isFixed == 1
+                                  ? Colors.grey
+                                  : Colors.black,
+                            ),
+                          ),
+                          subtitle: Text(defect.description),
+                          trailing: Checkbox(
+                            value: defect.isFixed == 1,
+                            activeColor: Colors.green,
+                            onChanged: (bool? value) async {
+                              await DatabaseHelper.instance.toggleDefectStatus(
+                                defect.id!,
+                                defect.isFixed,
+                              );
+                              _refreshDefects();
+                            },
                           ),
                         ),
-                        title: Text(
-                          defect.title,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text('Due: ${defect.deadline.split('T')[0]}'),
-                        trailing: Icon(
-                          defect.isFixed == 1
-                              ? Icons.check_circle
-                              : Icons.error,
-                          color: defect.isFixed == 1
-                              ? Colors.green
-                              : Colors.red,
-                        ),
-                        onTap: () {
-                          // Handle defect tap if needed
-                        },
                       ),
                     );
                   },
